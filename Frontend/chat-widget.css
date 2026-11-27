@@ -1,0 +1,283 @@
+/* ============================================================
+   FILE: Frontend/chat-widget.css
+   PURPOSE: Styles the floating RAG chat widget.
+   THEME: change the variables in :root to match your portfolio.
+   NOTE: class names are prefixed "ragw-" so they can never
+         collide with your existing site's CSS.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   PART 1 — THEME VARIABLES (the only place you edit colours)
+   ------------------------------------------------------------ */
+:root {
+    --ragw-primary:      #2563eb;   /* button + accents (your brand colour) */
+    --ragw-primary-dark: #1d4ed8;   /* hover state */
+    --ragw-panel-bg:     #ffffff;   /* chat panel background */
+    --ragw-page-dim:     rgba(15, 23, 42, 0.45); /* backdrop behind panel on mobile */
+    --ragw-text:         #0f172a;   /* main text */
+    --ragw-muted:        #64748b;   /* small/secondary text */
+    --ragw-user-bubble:  #2563eb;   /* recruiter's message bubble */
+    --ragw-user-text:    #ffffff;   /* text inside user bubble */
+    --ragw-bot-bubble:   #f1f5f9;   /* assistant's message bubble */
+    --ragw-border:       #e2e8f0;   /* dividers / input border */
+    --ragw-radius:       14px;      /* rounded corners */
+    --ragw-shadow:       0 12px 40px rgba(15, 23, 42, 0.18);
+    --ragw-font:         system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ------------------------------------------------------------
+   PART 2 — THE FLOATING BUTTON (bottom-right corner)
+   ------------------------------------------------------------ */
+.ragw-launcher {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    width: 58px;
+    height: 58px;
+    border: none;
+    border-radius: 50%;
+    background: var(--ragw-primary);
+    color: #fff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: var(--ragw-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99998;                 /* sit above normal page content */
+    transition: transform 0.18s ease, background 0.18s ease;
+}
+.ragw-launcher:hover {
+    background: var(--ragw-primary-dark);
+    transform: scale(1.06);          /* subtle "it's clickable" feedback */
+}
+.ragw-launcher:focus-visible {
+    outline: 3px solid var(--ragw-primary-dark);
+    outline-offset: 2px;             /* keyboard-accessible focus ring */
+}
+
+/* ------------------------------------------------------------
+   PART 3 — THE CHAT PANEL (hidden until opened)
+   ------------------------------------------------------------ */
+.ragw-panel {
+    position: fixed;
+    right: 22px;
+    bottom: 92px;                   /* sits just above the launcher button */
+    width: 370px;
+    max-width: calc(100vw - 44px);  /* never overflow on small screens */
+    height: 540px;
+    max-height: calc(100vh - 130px);
+    background: var(--ragw-panel-bg);
+    border: 1px solid var(--ragw-border);
+    border-radius: var(--ragw-radius);
+    box-shadow: var(--ragw-shadow);
+    display: flex;
+    flex-direction: column;          /* header / messages / input stacked */
+    overflow: hidden;
+    z-index: 99999;                  /* above the launcher */
+    font-family: var(--ragw-font);
+    color: var(--ragw-text);
+
+    /* Start hidden + slightly lowered, then animate in when .ragw-open */
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    pointer-events: none;            /* ignore clicks while hidden */
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.ragw-panel.ragw-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;            /* clickable once open */
+}
+
+/* ------------------------------------------------------------
+   PART 4 — PANEL HEADER
+   ------------------------------------------------------------ */
+.ragw-header {
+    padding: 14px 16px;
+    background: var(--ragw-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.ragw-header-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+}
+.ragw-header-sub {
+    font-size: 12px;
+    opacity: 0.85;
+    margin: 2px 0 0;
+}
+.ragw-close {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}
+.ragw-close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------
+   PART 5 — SCROLLABLE MESSAGE AREA
+   ------------------------------------------------------------ */
+.ragw-messages {
+    flex: 1;                         /* take all leftover vertical space */
+    overflow-y: auto;                /* scroll when many messages */
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #fafcff;
+}
+
+/* One message row: user aligns right, bot aligns left */
+.ragw-row {
+    display: flex;
+}
+.ragw-row.ragw-user { justify-content: flex-end; }
+.ragw-row.ragw-bot  { justify-content: flex-start; }
+
+/* The speech bubble itself */
+.ragw-bubble {
+    max-width: 82%;
+    padding: 10px 13px;
+    border-radius: var(--ragw-radius);
+    font-size: 14px;
+    line-height: 1.5;
+    /* pre-wrap keeps the model's line breaks (bullets) readable
+       WITHOUT needing markdown rendering */
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.ragw-row.ragw-user .ragw-bubble {
+    background: var(--ragw-user-bubble);
+    color: var(--ragw-user-text);
+    border-bottom-right-radius: 4px;   /* little "tail" corner */
+}
+.ragw-row.ragw-bot .ragw-bubble {
+    background: var(--ragw-bot-bubble);
+    color: var(--ragw-text);
+    border-bottom-left-radius: 4px;
+}
+/* Bold spans injected safely by the JS renderer */
+.ragw-bubble strong { font-weight: 700; }
+
+/* ------------------------------------------------------------
+   PART 6 — SOURCE BADGES + LIVE-GITHUB TAG (grounding proof)
+   ------------------------------------------------------------ */
+.ragw-meta {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.ragw-pill {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;            /* fully rounded pill */
+    background: #e0ecff;
+    color: #1e40af;
+    border: 1px solid #c7dbff;
+}
+.ragw-pill.ragw-github {
+    background: #0f172a;
+    color: #fff;
+    border-color: #0f172a;
+}
+
+/* ------------------------------------------------------------
+   PART 7 — TYPING INDICATOR (three bouncing dots)
+   ------------------------------------------------------------ */
+.ragw-typing {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    padding: 12px 14px;
+}
+.ragw-typing span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ragw-muted);
+    animation: ragw-bounce 1.2s infinite ease-in-out;
+}
+.ragw-typing span:nth-child(2) { animation-delay: 0.15s; }
+.ragw-typing span:nth-child(3) { animation-delay: 0.30s; }
+@keyframes ragw-bounce {
+    0%, 80%, 100% { transform: translateY(0);   opacity: 0.4; }
+    40%           { transform: translateY(-6px); opacity: 1;   }
+}
+
+/* ------------------------------------------------------------
+   PART 8 — INPUT ROW (textarea + send button)
+   ------------------------------------------------------------ */
+.ragw-input-row {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--ragw-border);
+    background: #fff;
+}
+.ragw-input {
+    flex: 1;
+    resize: none;                    /* no manual drag-resize */
+    border: 1px solid var(--ragw-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: var(--ragw-font);
+    color: var(--ragw-text);
+    max-height: 120px;               /* grow a little, then scroll */
+    outline: none;
+}
+.ragw-input:focus { border-color: var(--ragw-primary); }
+.ragw-send {
+    border: none;
+    border-radius: 10px;
+    background: var(--ragw-primary);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 16px;
+    cursor: pointer;
+}
+.ragw-send:hover { background: var(--ragw-primary-dark); }
+.ragw-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ------------------------------------------------------------
+   PART 9 — HONESTY FOOTER (visual echo of prompt rule #4)
+   ------------------------------------------------------------ */
+.ragw-footer {
+    font-size: 11px;
+    color: var(--ragw-muted);
+    text-align: center;
+    padding: 6px 12px 10px;
+    background: #fff;
+}
+
+/* ------------------------------------------------------------
+   PART 10 — MOBILE: panel becomes a full-screen sheet
+   ------------------------------------------------------------ */
+@media (max-width: 480px) {
+    .ragw-panel {
+        right: 0;
+        left: 0;
+        bottom: 0;
+        top: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0;
+        border: none;
+    }
+}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RAG Widget — Test Harness</title>
+
+    <!-- The two widget files. In your real portfolio these go before </body>. -->
+    <link rel="stylesheet" href="chat-widget.css" />
+
+    <!-- Optional: override config for this test page (here we just keep defaults). -->
+    <script>
+        window.RAG_CHAT_CONFIG = {
+            API_BASE: "http://127.0.0.1:8000",
+            CANDIDATE: "Aditya Singh",
+        };
+    </script>
+</head>
+<body style="font-family: system-ui, sans-serif; margin: 0; padding: 40px; background: #f8fafc;">
+
+    <!-- Fake "portfolio" content so you can see the widget floats ABOVE a real page. -->
+    <h1>Aditya Singh — Portfolio (test page)</h1>
+    <p>This is a stand-in for your real portfolio. The blue chat button in the
+       bottom-right corner is the RAG widget. Click it and ask, for example:</p>
+    <ul>
+        <li>"What is Aditya's CGPA?"</li>
+        <li>"Tell me about your projects"</li>
+        <li>"What is Aditya's father's name?"  <!-- should be politely declined --></li>
+    </ul>
+    <p>Start the backend first: <code>cd Backend && python main.py</code></p>
+
+    <!-- The widget script. It appends itself to <body>, so no placeholder div needed. -->
+    <script src="chat-widget.js"></script>
+
+</body>
+</html>
