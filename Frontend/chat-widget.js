@@ -2,15 +2,17 @@
    FILE: Frontend/chat-widget.js
    PURPOSE: Self-contained floating chat widget with IndexedDB 
             history and typewriter effect.
+   UPDATED: Pointed to live Render API & verified payload format
    ============================================================ */
 
 /* ------------------------------------------------------------
    PART 1 — CONFIG
    ------------------------------------------------------------ */
 const DEFAULTS = {
-    API_BASE:  "http://127.0.0.1:8000",
+    // ✅ UPDATED: Live Render deployment URL
+    API_BASE:  "https://rag-assistant-x462.onrender.com",
     CANDIDATE: "Aditya Singh",
-    WELCOME:   "Hi! I'm " + "Aditya Singh" + "'s automated assistant. Ask me about his skills, projects, or education.",
+    WELCOME:   "Hi! I'm Aditya Singh's automated assistant. Ask me about his skills, projects, or education.",
 };
 
 const CONFIG = Object.assign({}, DEFAULTS, window.RAG_CHAT_CONFIG || {});
@@ -171,7 +173,7 @@ function addBubble(ctx, role, text, sources, usedGithub, skipSave = false) {
             if (usedGithub) {
                 meta.appendChild(el("span", "ragw-pill ragw-github", { text: "live GitHub" }));
             }
-            // Append meta after typing starts (or you can wait for typing to finish)
+            // Append meta after typing starts
             bubble.appendChild(meta);
         }
     } else {
@@ -219,6 +221,7 @@ async function askAssistant(ctx, question) {
     ctx.sendBtn.disabled = true;
 
     try {
+        // ✅ VERIFIED: Matches your FastAPI POST /chat endpoint
         const res = await fetch(CONFIG.API_BASE + "/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },

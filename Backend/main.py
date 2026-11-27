@@ -4,6 +4,7 @@
 #          Frontend can send a recruiter question and get back
 #          an answer + sources. Also /health for quick checks.
 # NOTE: all logs are ASCII-only (uvicorn on Windows uses cp1252).
+# UPDATED: CORS locked to live Vercel portfolio domain
 # ============================================================
 
 # ============================================================
@@ -28,15 +29,17 @@ app = FastAPI(
     description="Answers recruiter questions on behalf of Aditya using grounded RAG + live GitHub.",
 )
 
-# CORS: lets the browser on your portfolio website call this server.
-# In production, replace "*" with your actual domain, e.g.
-# allow_origins=["https://adityasingh.dev"]
+# ✅ UPDATED: CORS restricted to your live Vercel portfolio domain.
+# Wildcard "*" is unsafe for production; this ensures only your
+# portfolio can call the /chat endpoint.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "https://portfolio-frontend-orpin-one.vercel.app",
+    ],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["POST", "GET", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 # ============================================================
